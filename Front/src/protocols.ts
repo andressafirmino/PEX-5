@@ -53,11 +53,16 @@ export type CreateProductPayload = {
     price: number;
     description: string;
     type: ProductCategory;
-    imageUrl?: string;
+    image: File;
 };
 
-export type ProductRecord = CreateProductPayload & {
+export type ProductRecord = {
     id: number;
+    name: string;
+    price: number;
+    description: string;
+    type: ProductCategory;
+    imageUrl?: string | null;
     createdAt: string;
     updatedAt: string;
 };

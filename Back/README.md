@@ -33,13 +33,17 @@ To run this project under development, you need to follow the steps below:
 6. Populate the Seed Database using the command: `npm run dev:seed` (creates the admin and the 12 products for the mocked menu). If `prisma db seed` fails with `ERR_REQUIRE_ESM`, use Node 22+ or simply run `npm run dev:seed` (which executes the seed directly);
 7. To run the project in development, run the command `npm run dev`
 
-## Product Images
+## Product Images (Cloudinary)
 
-The database only stores the **image URL** in the `imageUrl` field (not the file itself).
+The database only stores the **public image URL** in `imageUrl` (not the file bytes).
 
-- Files are located in `Back/public/images/{snacks|drinks|desserts}/`
-- The API serves them at `http://localhost:4000/images/...`
-- The seed populates complete URLs, e.g., `http://localhost:4000/images/snacks/aipim-carne.jpg`
+1. Create a free account at [Cloudinary](https://cloudinary.com) and copy Cloud Name, API Key and API Secret into `.env` / `.env.development`.
+2. `POST /products` accepts `multipart/form-data` with field `image`; the backend uploads to Cloudinary and saves `secure_url`.
+3. Seed / migrate:
+   - `npm run dev:seed` — uploads `public/images/**` and inserts products with Cloudinary URLs
+   - `npm run dev:migrate-images` — updates existing rows that still point to `localhost`
+
+See [docs/imagens-produtos.md](./docs/imagens-produtos.md).
 
 
 # How to run it in production?

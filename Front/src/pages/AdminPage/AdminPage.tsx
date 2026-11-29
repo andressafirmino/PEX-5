@@ -15,6 +15,7 @@ import {
   Message,
   NavLinks,
   PageContainer,
+  PreviewImage,
   SecondaryButton,
   Select,
   SubmitButton,
@@ -24,7 +25,9 @@ import {
   Title,
 } from './style';
 
-const EMPTY_FORM: CreateProductPayload = {
+type FormState = Omit<CreateProductPayload, 'image'>;
+
+const EMPTY_FORM: FormState = {
   name: '',
   price: 0,
   description: '',
@@ -50,23 +53,36 @@ function getErrorMessage(error: unknown): string {
 export default function AdminPage() {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState<CreateProductPayload>(EMPTY_FORM);
-  const [imageUrl, setImageUrl] = useState('');
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  function updateField<K extends keyof CreateProductPayload>(
-    field: K,
-    value: CreateProductPayload[K],
-  ) {
+  function updateField<K extends keyof FormState>(field: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function handleImageChange(fileList: FileList | null) {
+    const file = fileList?.[0] ?? null;
+    setImageFile(file);
+    setPreviewUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return file ? URL.createObjectURL(file) : '';
+    });
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError('');
     setSuccess('');
+
+    if (!imageFile) {
+      setError('Selecione uma imagem para o produto.');
+      return;
+    }
+
     setLoading(true);
 
     const payload: CreateProductPayload = {
@@ -74,18 +90,18 @@ export default function AdminPage() {
       name: form.name.trim(),
       description: form.description.trim(),
       price: Number(form.price),
+      image: imageFile,
     };
-
-    const trimmedImage = imageUrl.trim();
-    if (trimmedImage) {
-      payload.imageUrl = trimmedImage;
-    }
 
     try {
       await productsService.createProduct(payload);
       setSuccess(`"${payload.name}" adicionado ao cardápio.`);
       setForm({ ...EMPTY_FORM, type: form.type });
-      setImageUrl('');
+      setImageFile(null);
+      setPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return '';
+      });
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         logout();
@@ -160,15 +176,16 @@ export default function AdminPage() {
           </FieldGroup>
 
           <FieldGroup>
-            <Label htmlFor="imageUrl">URL da imagem (opcional)</Label>
+            <Label htmlFor="image">Imagem do produto</Label>
             <Input
-              id="imageUrl"
-              type="url"
-              placeholder="https://..."
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
+              id="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={(e) => handleImageChange(e.target.files)}
+              required
             />
-            <Hint>Deve ser uma URL completa, como no seed do backend.</Hint>
+            <Hint>JPEG, PNG, WEBP ou GIF. A imagem será enviada para o Cloudinary.</Hint>
+            {previewUrl ? <PreviewImage src={previewUrl} alt="Pré-visualização" /> : null}
           </FieldGroup>
 
           {error ? <Message $variant="error">{error}</Message> : null}

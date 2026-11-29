@@ -1,9 +1,11 @@
 import bcrypt from 'bcrypt';
+import path from 'path';
 import { PrismaClient } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import 'dotenv/config';
-import { buildImageUrl, seedProducts as productsSeedData } from './data/products';
+import { seedProducts as productsSeedData } from './data/products';
+import { cloudinaryService } from '../src/services/cloudinary-service';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -17,10 +19,6 @@ const prisma = new PrismaClient({
   adapter,
   log: [],
 });
-
-const apiPublicUrl =
-  process.env.API_PUBLIC_URL ??
-  `http://localhost:${process.env.PORT ?? 4000}`;
 
 async function seedAdmin() {
   const hashedPassword = await bcrypt.hash('adminpassword', 10);
@@ -41,14 +39,35 @@ async function seedAdmin() {
 async function seedProductCatalog() {
   await prisma.products.deleteMany();
 
-  const products = await prisma.products.createMany({
-    data: productsSeedData.map((product) => ({
+  const productsData = [];
+
+  for (const product of productsSeedData) {
+    const filePath = path.join(
+      process.cwd(),
+      'public',
+      'images',
+      product.type,
+      product.imageFile,
+    );
+
+    const imageUrl = await cloudinaryService.uploadProductImageFromPath(
+      filePath,
+      product.type,
+    );
+
+    productsData.push({
       name: product.name,
       price: product.price,
       description: product.description,
       type: product.type,
-      imageUrl: buildImageUrl(apiPublicUrl, product.type, product.imageFile),
-    })),
+      imageUrl,
+    });
+
+    console.log(`Upload: ${product.name} -> ${imageUrl}`);
+  }
+
+  const products = await prisma.products.createMany({
+    data: productsData,
   });
 
   console.log(`${products.count} produtos criados.`);
