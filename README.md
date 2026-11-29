@@ -26,7 +26,7 @@ The repository is divided into two main applications:
 * **Secure Authentication:** Dedicated login screen that restricts access to verified administrators.
 * **Product Ingestion and Management:** Graphical interface for administrators to easily add new snacks, drinks, or desserts to the database.
 * **Database Population:** Automated script to generate a ready-to-use menu with 12 dummy products and an administrator account.
-* **Static Image Service:** Automated local storage and routing for product media.
+* **Cloudinary Image Hosting:** Product images are uploaded to Cloudinary; the database stores only the public URL.
 
 ---
 

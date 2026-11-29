@@ -3,9 +3,6 @@ import { getApiUrl } from './env';
 
 export const api = axios.create({
   baseURL: getApiUrl(),
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
 export function setAuthToken(token: string | null) {

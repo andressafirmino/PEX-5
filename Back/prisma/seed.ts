@@ -3,7 +3,7 @@ import { PrismaClient } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import 'dotenv/config';
-import { buildImageUrl, seedProducts as productsSeedData } from './data/products';
+import { seedProducts as productsSeedData } from './data/products';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -17,10 +17,6 @@ const prisma = new PrismaClient({
   adapter,
   log: [],
 });
-
-const apiPublicUrl =
-  process.env.API_PUBLIC_URL ??
-  `http://localhost:${process.env.PORT ?? 4000}`;
 
 async function seedAdmin() {
   const hashedPassword = await bcrypt.hash('adminpassword', 10);
@@ -47,11 +43,11 @@ async function seedProductCatalog() {
       price: product.price,
       description: product.description,
       type: product.type,
-      imageUrl: buildImageUrl(apiPublicUrl, product.type, product.imageFile),
+      imageUrl: null,
     })),
   });
 
-  console.log(`${products.count} produtos criados.`);
+  console.log(`${products.count} produtos criados (sem imagem — upload via admin/Cloudinary).`);
 }
 
 async function main() {
