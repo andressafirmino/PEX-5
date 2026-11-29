@@ -12,3 +12,9 @@ export const HomeContainer = styled.div`
   overflow-x: hidden;
   box-sizing: border-box;
 `;
+
+export const PreviewNotice = styled.p`
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #666666;
+`;

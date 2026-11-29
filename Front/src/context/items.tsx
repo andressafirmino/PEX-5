@@ -1,7 +1,7 @@
 import { createContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { MenuItemType, MenuType } from '../protocols';
-import { EMPTY_MENU } from '../protocols';
+import { createEmptyMenu } from '../protocols';
 import { productsService } from '../services';
 
 interface ItemsContextProps {
@@ -33,7 +33,7 @@ interface ItemsProviderProps {
 }
 
 export default function ItemsProvider({ children }: ItemsProviderProps) {
-    const [menu, setMenu] = useState<MenuType>(EMPTY_MENU);
+    const [menu, setMenu] = useState<MenuType>(createEmptyMenu<MenuItemType>());
     const [selectedItems, setSelectedItems] = useState<MenuItemType[]>([]);
     const [selected, setSelected] = useState<boolean>(false);
     const total = useMemo(() => calculateTotal(selectedItems), [selectedItems]);

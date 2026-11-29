@@ -8,13 +8,13 @@ import {
   type ReactNode,
 } from 'react';
 import { setAuthToken } from '../config/api';
-import type { AuthCredentials, StoredAuth } from '../protocols';
+import type { AuthCredentials, AuthResponse } from '../protocols';
 import { authService } from '../services';
 
 const STORAGE_KEY = 'pex_auth';
 
 type AuthContextValue = {
-  auth: StoredAuth | null;
+  auth: AuthResponse | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
   login: (credentials: AuthCredentials) => Promise<void>;
@@ -23,12 +23,12 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function readStoredAuth(): StoredAuth | null {
+function readStoredAuth(): AuthResponse | null {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return null;
 
   try {
-    const parsed = JSON.parse(raw) as StoredAuth;
+    const parsed = JSON.parse(raw) as AuthResponse;
     if (!parsed.token || !parsed.user) return null;
     return parsed;
   } catch {
@@ -37,7 +37,7 @@ function readStoredAuth(): StoredAuth | null {
 }
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<StoredAuth | null>(() => readStoredAuth());
+  const [auth, setAuth] = useState<AuthResponse | null>(() => readStoredAuth());
 
   useEffect(() => {
     setAuthToken(auth?.token ?? null);

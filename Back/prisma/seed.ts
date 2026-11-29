@@ -44,10 +44,13 @@ async function seedProductCatalog() {
       description: product.description,
       type: product.type,
       imageUrl: null,
+      isVisible: false,
     })),
   });
 
-  console.log(`${products.count} produtos criados (sem imagem — upload via admin/Cloudinary).`);
+  console.log(
+    `${products.count} produtos criados (ocultos, sem imagem — exibir e subir imagem pelo admin).`,
+  );
 }
 
 async function main() {

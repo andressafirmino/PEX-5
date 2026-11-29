@@ -6,13 +6,26 @@ import {
   uploadProductImage,
   validateBody,
 } from '@/middlewares';
-import { productSchema } from '@/schemas';
+import { productSchema, productVisibilitySchema } from '@/schemas';
 import { Router } from 'express';
 
 const productsRouter = Router();
 
 productsRouter
   .get('/', productsController.getProducts)
+  .get(
+    '/admin',
+    authenticateToken,
+    ensureAdmin,
+    productsController.getAdminProducts,
+  )
+  .patch(
+    '/visibility',
+    authenticateToken,
+    ensureAdmin,
+    validateBody(productVisibilitySchema),
+    productsController.patchVisibility,
+  )
   .post(
     '/',
     authenticateToken,

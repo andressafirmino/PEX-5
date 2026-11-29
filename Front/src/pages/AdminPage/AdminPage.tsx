@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header/Header';
 import { useAuth } from '../../context/auth';
 import type { CreateProductPayload, ProductCategory } from '../../protocols';
+import { PRODUCT_CATEGORY_OPTIONS } from '../../protocols';
 import { productsService } from '../../services';
 import {
   Actions,
@@ -33,12 +34,6 @@ const EMPTY_FORM: FormState = {
   description: '',
   type: 'snacks',
 };
-
-const CATEGORY_OPTIONS: { value: ProductCategory; label: string }[] = [
-  { value: 'snacks', label: 'Salgados' },
-  { value: 'drinks', label: 'Bebidas' },
-  { value: 'desserts', label: 'Doces' },
-];
 
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
@@ -95,7 +90,9 @@ export default function AdminPage() {
 
     try {
       await productsService.createProduct(payload);
-      setSuccess(`"${payload.name}" adicionado ao cardápio.`);
+      setSuccess(
+        `"${payload.name}" cadastrado (oculto). Libere a exibição em Gerenciar cardápio.`,
+      );
       setForm({ ...EMPTY_FORM, type: form.type });
       setImageFile(null);
       setPreviewUrl((previous) => {
@@ -157,7 +154,7 @@ export default function AdminPage() {
               value={form.type}
               onChange={(e) => updateField('type', e.target.value as ProductCategory)}
             >
-              {CATEGORY_OPTIONS.map((option) => (
+              {PRODUCT_CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -201,8 +198,11 @@ export default function AdminPage() {
           </Actions>
 
           <NavLinks>
+            <TextLink as={Link} to="/admin/cardapio">
+              Gerenciar cardápio
+            </TextLink>
             <TextLink as={Link} to="/">
-              Ver cardápio
+              Ver cardápio do cliente
             </TextLink>
           </NavLinks>
         </Card>

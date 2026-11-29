@@ -1,23 +1,46 @@
 import { prisma } from '@/config';
-import { Products } from '@/protocols';
+import { Products, ProductVisibilityUpdate } from '@/protocols';
 
-async function getProducts() {
+async function getVisibleProducts() {
+  return prisma.products.findMany({
+    where: { isVisible: true },
+    orderBy: { id: 'asc' },
+  });
+}
 
-  const products = prisma.products.findMany();
-
-  return products;
-
+async function getAllProducts() {
+  return prisma.products.findMany({
+    orderBy: { id: 'asc' },
+  });
 }
 
 async function postProduct(newProduct: Products) {
-  const product = await prisma.products.create({
-    data: newProduct
-  })
+  return prisma.products.create({
+    data: {
+      name: newProduct.name,
+      price: newProduct.price,
+      description: newProduct.description,
+      type: newProduct.type,
+      imageUrl: newProduct.imageUrl,
+      isVisible: newProduct.isVisible ?? false,
+    },
+  });
+}
 
-  return product;
+async function updateVisibility(updates: ProductVisibilityUpdate[]) {
+  await prisma.$transaction(
+    updates.map((item) =>
+      prisma.products.update({
+        where: { id: item.id },
+        data: { isVisible: item.isVisible },
+      }),
+    ),
+  );
 }
 
 export const productsRepository = {
-  getProducts,
-  postProduct
-}; 
+  getVisibleProducts,
+  getAllProducts,
+  postProduct,
+  updateVisibility,
+};
