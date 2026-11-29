@@ -1,32 +1,44 @@
 # PEX 5 — Restaurant Order Management System
 
-Base do projeto a partir da [PEX 4](https://github.com/andressafirmino/PEX-4). Este repositório inicia a PEX 5 com o mesmo ecossistema full-stack (cliente, painel administrativo e API REST).
+Evolution of [PEX 4](https://github.com/andressafirmino/PEX-4). Full-stack solution with a customer menu, an admin panel, and a REST API.
+
+Repository: [andressafirmino/PEX-5](https://github.com/andressafirmino/PEX-5)
 
 ---
 
-## Project Architecture
+## Architecture
 
-The repository is divided into two main applications:
+| Folder | Description |
+| :--- | :--- |
+| [`/Back`](./Back) | REST API (Node.js, Express, TypeScript, Prisma, PostgreSQL) |
+| [`/Front`](./Front) | SPA (React, TypeScript, styled-components) |
 
-* **[`/Back`](./Back):** The backend infrastructure. A REST API built with Node.js, Express, TypeScript, and Prisma ORM, with a PostgreSQL database.
+Detailed docs:
 
-* **[`/Front`](./Front):** The frontend application. A responsive SPA built with React, TypeScript, and Styled-components, providing an intuitive flow for both customers and administrators.
+- [Backend](./Back/README.md)
+- [Frontend](./Front/README.md)
+- [Product images](./Back/docs/imagens-produtos.md)
 
 ---
 
 ## Main Features
 
-### Customer Experience (Frontend)
-* **Dynamic Menu Selection:** Browse and select multiple items from the catalog.
-* **Real-Time Total Calculation:** Instant updates of the order value using React state management.
-* **Interactive Checkout Summary:** Modal window to review items before finalizing the purchase.
-* **WhatsApp Integration:** Automatic redirection to the store's chat with a pre-formatted order message.
+### Customer Experience
+- Browse the menu (only **visible** products)
+- Select items with a live total
+- Review the order in a modal and send it via WhatsApp
 
-### Administrative Management (Full-Stack)
-* **Secure Authentication:** Dedicated login screen that restricts access to verified administrators.
-* **Product Ingestion and Management:** Graphical interface for administrators to easily add new snacks, drinks, or desserts to the database.
-* **Database Population:** Automated script to generate a ready-to-use menu with 12 dummy products and an administrator account.
-* **Cloudinary Image Hosting:** Product images are uploaded to Cloudinary; the database stores only the public URL.
+### Administrative Management
+- Protected admin login
+- **Create product** (`/admin/cadastro`) with image upload (Cloudinary)
+- **Manage menu** (`/admin/cardapio`): choose what customers see (batch save)
+- On the customer menu (`/`), admins only preview (no order building)
+- **Admin area** link in the header when logged in as admin
+
+### Data and media
+- Images hosted on **Cloudinary** (the database stores only the URL in `imageUrl`)
+- `isVisible` field: new products start **hidden**; admins enable them in the panel
+- Seed creates **1 product per category**, without an image and hidden
 
 ---
 
@@ -34,47 +46,73 @@ The repository is divided into two main applications:
 
 | Frontend | Backend | Database and Tools |
 | :--- | :--- | :--- |
-| ReactJS | Node.js (v21+) | PostgreSQL |
+| React | Node.js (v22+) | PostgreSQL |
 | TypeScript | Express | Prisma ORM |
-| styled-components | TypeScript | Git and NPM |
+| styled-components | TypeScript | Cloudinary, Git, NPM |
 
 ---
 
-## Quick Start Guide
+## Quick Start
 
 ### 1. Clone
 
-```
+```bash
 git clone https://github.com/andressafirmino/PEX-5.git
 cd PEX-5
 ```
 
-### 2. Set up the Backend
+### 2. Backend
 
-```
+```bash
 cd Back
 npm install
-# Configure your .env file based on .env.example
+# Create .env and .env.development from .env.example
+# (PostgreSQL + JWT + Cloudinary)
 npm run dev:migration:run
 npm run dev:seed
 npm run dev
 ```
 
-The API will be live at http://localhost:4000
+API: [http://localhost:4000](http://localhost:4000)
 
-### 3. Set up the Frontend
+### 3. Frontend
 
-```
+```bash
 cd Front
 npm install
+# Optional: set VITE_API_URL in .env (default http://localhost:4000)
 npm run dev
 ```
 
-The web app will be live at your local network port (usually http://localhost:5173)
+App: usually [http://localhost:5173](http://localhost:5173)
+
+### Seed admin credentials
+
+- User: `admin`
+- Password: `adminpassword`
 
 ---
 
-## Detailed Documentation
+## Main frontend routes
 
-* [Backend Documentation & Setup Guide](./Back/README.md)
-* [Frontend Documentation & Setup Guide](./Front/README.md)
+| Route | Who | Purpose |
+| :--- | :--- | :--- |
+| `/` | Customer (and admin preview) | Menu / order |
+| `/login` | Admin | Authentication |
+| `/admin/cardapio` | Admin | Product visibility |
+| `/admin/cadastro` | Admin | New product + image |
+
+---
+
+## Branching
+
+- `main` — stable base
+- `dev` — feature integration
+- Features land via PR into `dev` (e.g. Cloudinary, visibility)
+
+---
+
+## Future work (out of current scope)
+
+- Edit an existing product (fields and/or image)
+- Optional image on create, with visibility rules tied to whether an image was provided

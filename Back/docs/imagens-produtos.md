@@ -1,23 +1,23 @@
-# Imagens de produtos
+# Product images
 
-## O que o banco armazena
+## What the database stores
 
-Na tabela `products`, o campo `imageUrl` guarda **apenas a URL pública** da imagem (texto), por exemplo:
+In the `products` table, `imageUrl` stores **only the public image URL** (text), for example:
 
 ```
 https://res.cloudinary.com/<cloud_name>/image/upload/v123/pex5/products/snacks/hamburguer.png
 ```
 
-O PostgreSQL **não** guarda o arquivo JPG/PNG. As imagens **não** ficam versionadas no repositório.
+PostgreSQL does **not** store the JPG/PNG file. Image binaries are **not** versioned in this repository.
 
-## Fluxo atual (Cloudinary)
+## Current flow (Cloudinary)
 
-1. O admin envia o arquivo no `POST /products` (`multipart/form-data`, campo `image`).
-2. O backend faz upload no Cloudinary (pasta `pex5/products/{tipo}`).
-3. A URL segura (`secure_url`) é salva em `imageUrl`.
-4. O cardápio usa essa URL no `<img src>`.
+1. The admin sends the file on `POST /products` (`multipart/form-data`, field `image`).
+2. The backend uploads it to Cloudinary (folder `pex5/products/{type}`).
+3. The secure URL (`secure_url`) is saved in `imageUrl`.
+4. The menu uses that URL in `<img src>`.
 
-### Variáveis de ambiente
+### Environment variables
 
 ```
 CLOUDINARY_CLOUD_NAME=
@@ -27,25 +27,25 @@ CLOUDINARY_API_SECRET=
 
 ### Seed
 
-O seed cria **um produto por categoria** (`snacks`, `drinks`, `desserts`) **sem** `imageUrl`. As imagens entram depois pelo painel admin.
+The seed creates **one product per category** (`snacks`, `drinks`, `desserts`) **without** `imageUrl`. Images are added later through the admin panel.
 
 ```bash
 cd Back
 npm run dev:seed
 ```
 
-## Cadastrar produto com imagem
+## Create a product with an image
 
-Via painel admin (recomendado) ou:
+Via the admin UI (recommended) or:
 
 ```http
 POST /products
-Authorization: Bearer <token-admin>
+Authorization: Bearer <admin-token>
 Content-Type: multipart/form-data
 
-name: Novo lanche
+name: New snack
 description: ...
 price: 6.5
 type: snacks
-image: <arquivo>
+image: <file>
 ```

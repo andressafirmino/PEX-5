@@ -1,50 +1,120 @@
-# Resume
-This project is a simple and practical API designed to modernize the service provided by a snack bar. The idea is to optimize product management, aiming to improve the experience for both those who place orders and those who serve them.
+# PEX 5 — Backend (API)
 
-[Project link](https://github.com/andressafirmino/PEX-3)
+REST API for the snack bar: admin authentication, product catalog, Cloudinary image upload, and menu visibility control.
 
-#### Features.
+Repository: [andressafirmino/PEX-5](https://github.com/andressafirmino/PEX-5)
 
-- Creating a user profile.
+---
 
-- Search for a user.
+## Stack
 
-- Adding a new product if you have an administrator profile.
+- Node.js **v22+** (recommended; Prisma 7 may fail on Node 21)
+- Express + TypeScript
+- Prisma ORM + PostgreSQL
+- Cloudinary (images)
+- JWT (admin auth)
+- Multer (multipart product create)
 
-- Search list of registered products.
- 
-# Technologies used
-For this project, the following were used:
+---
 
-- Node (v22 or higher — *Note: Prisma 7 may have compatibility issues with Node 21*);
-- Express;
-- TypeScript;
-- Prisma;
-- PostgreSQL.
+## Features
 
-# How to run in development?
-To run this project under development, you need to follow the steps below:
+- Admin sign-in
+- Public list of **visible** products (`GET /products`)
+- Admin list with `id` and `isVisible` (`GET /products/admin`)
+- Batch visibility update (`PATCH /products/visibility`)
+- Product create with image (`POST /products`, `multipart/form-data`)
+  - Upload to Cloudinary
+  - Product starts with `isVisible: false`
+- Seed: admin + 1 product per category (no image, hidden)
 
-1. Have the [Git](https://git-scm.com/), [Node.js](https://nodejs.org/en/) and [NPM](https://www.npmjs.com/) tools installed on your machine to be able to work on the project; 
-2. Clone this repository from GitHub to your machine: [https://github.com/andressafirmino/PEX-3](https://github.com/andressafirmino/PEX-3);
-3. Enter the project folder on your machine, open the terminal and download the necessary dependencies with the command: `npm install`;
-4. Create the .env file in the project root and configure the variables according to the .env.example file.
-5. Apply the migrations using the command: `npm run dev:migration:run`;
-6. Populate the Seed Database using the command: `npm run dev:seed` (creates the admin and the 12 products for the mocked menu). If `prisma db seed` fails with `ERR_REQUIRE_ESM`, use Node 22+ or simply run `npm run dev:seed` (which executes the seed directly);
-7. To run the project in development, run the command `npm run dev`
+Image details: [docs/imagens-produtos.md](./docs/imagens-produtos.md)
 
-## Product Images (Cloudinary)
+---
 
-The database only stores the **public image URL** in `imageUrl`. Image files are **not** kept in this repository.
+## Environment variables
 
-1. Create a free account at [Cloudinary](https://cloudinary.com) and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env` / `.env.development`.
-2. `POST /products` accepts `multipart/form-data` with field `image`; the backend uploads to Cloudinary and saves `secure_url`.
-3. `npm run dev:seed` creates one product per category **without** images (add them later in the admin panel).
+Copy `.env.example` to `.env` and `.env.development` (`dev:*` scripts use `.env.development`).
 
-See [docs/imagens-produtos.md](./docs/imagens-produtos.md).
+| Variable | Purpose |
+| :--- | :--- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Admin token signing secret |
+| `PORT` | API port (default `4000`) |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
 
+---
 
-# How to run it in production?
-To compile the code and start the application in a production environment:
+## How to run (development)
 
-1. Run the command: `npm run start`
+1. Install Git, Node.js 22+, and PostgreSQL.
+2. Inside `Back`:
+
+```bash
+npm install
+```
+
+3. Configure `.env` / `.env.development`.
+4. Migrations and seed:
+
+```bash
+npm run dev:migration:run
+npm run dev:seed
+```
+
+5. Start the API:
+
+```bash
+npm run dev
+```
+
+Health check: [http://localhost:4000/health](http://localhost:4000/health)
+
+### Seed admin
+
+- User: `admin`
+- Password: `adminpassword`
+
+---
+
+## Useful scripts
+
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | API with nodemon + ts-node |
+| `npm run dev:migration:run` | Apply migrations (`.env.development`) |
+| `npm run dev:seed` | Recreate seed catalog (deletes products) |
+| `npm run start` | Build + migrate deploy + run `dist` |
+
+---
+
+## Product endpoints (summary)
+
+| Method | Route | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/products` | — | Customer menu (`isVisible: true` only) |
+| `GET` | `/products/admin` | Admin | All products by category, with visibility flag |
+| `PATCH` | `/products/visibility` | Admin | Body `{ "products": [{ "id", "isVisible" }] }` |
+| `POST` | `/products` | Admin | `multipart`: `name`, `price`, `description`, `type`, `image` |
+
+Valid `type` values: `snacks`, `drinks`, `desserts`.
+
+---
+
+## `Products` model (relevant fields)
+
+- `name`, `price`, `description`, `type`
+- `imageUrl` — public URL (Cloudinary)
+- `isVisible` — defaults to `false` for new rows
+
+---
+
+## Production
+
+```bash
+npm run start
+```
+
+This compiles TypeScript, runs `prisma migrate deploy`, and starts the server.
