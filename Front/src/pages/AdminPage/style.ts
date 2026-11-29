@@ -149,6 +149,16 @@ export const Hint = styled.span`
   color: ${colors.textMuted};
 `;
 
+export const PreviewImage = styled.img`
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border: 1px solid ${colors.cardBorder};
+  border-radius: 8px;
+  background-color: ${colors.white};
+  margin-top: 4px;
+`;
+
 export const NavLinks = styled.div`
   display: flex;
   justify-content: space-between;

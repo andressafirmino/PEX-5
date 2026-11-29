@@ -3,35 +3,42 @@ import TextOptions from '../TextOptions/TextOptions';
 import { DessertOption, DessertsContainer } from './style';
 import Dessert from '../Dessert/Dessert';
 import { ItemsContext } from '../../context/items';
+import { useAuth } from '../../context/auth';
 
 export default function Desserts() {
-    const { menu, setSelectedItems } = useContext(ItemsContext);
+  const { menu, setSelectedItems } = useContext(ItemsContext);
+  const { isAdmin } = useAuth();
 
-    function toggleItems(name: string) {
-        const item = menu.desserts.find(dessert => dessert.name === name);
-        if (!item) return;
+  function toggleItems(name: string) {
+    if (isAdmin) return;
 
-        setSelectedItems(prevItems => {
-            const isSelected = prevItems.some(selected => selected.name === name);
+    const item = menu.desserts.find((dessert) => dessert.name === name);
+    if (!item) return;
 
-            return isSelected
-                ? prevItems.filter(selected => selected.name !== name)
-                : [...prevItems, item];
-        });
-    }
+    setSelectedItems((prevItems) => {
+      const isSelected = prevItems.some((selected) => selected.name === name);
 
-    return (
-        <DessertsContainer>
-            <TextOptions text='Escolha sua sobremesa' />
-            <DessertOption>
-                {menu.desserts.length > 0 && (
-                    menu.desserts.map((dessert, i) =>
-                        <div onClick={() => toggleItems(dessert.name)}>
-                            <Dessert dessert={dessert} key={i} />
-                        </div>
-                    )
-                )}
-            </DessertOption>
-        </DessertsContainer>
-    );
+      return isSelected
+        ? prevItems.filter((selected) => selected.name !== name)
+        : [...prevItems, item];
+    });
+  }
+
+  return (
+    <DessertsContainer>
+      <TextOptions text="Escolha sua sobremesa" />
+      <DessertOption>
+        {menu.desserts.length > 0 &&
+          menu.desserts.map((dessert, i) => (
+            <div
+              key={i}
+              onClick={() => toggleItems(dessert.name)}
+              style={isAdmin ? { cursor: 'default' } : undefined}
+            >
+              <Dessert dessert={dessert} />
+            </div>
+          ))}
+      </DessertOption>
+    </DessertsContainer>
+  );
 }

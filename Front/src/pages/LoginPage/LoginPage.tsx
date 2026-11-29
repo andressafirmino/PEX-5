@@ -32,7 +32,7 @@ export default function LoginPage() {
   const { login, isAuthenticated, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/admin';
+  const from = (location.state as { from?: string } | null)?.from ?? '/admin/cardapio';
 
   const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
