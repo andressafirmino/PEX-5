@@ -13,8 +13,7 @@
     "dev:load-envs": "dotenv -e .env.development",
     "dev:migration:run": "npm run dev:load-envs prisma migrate deploy",
     "dev:migration:generate": "npm run dev:load-envs prisma migrate dev",
-    "dev:seed": "dotenv -e .env.development -- ts-node -r tsconfig-paths/register prisma/seed.ts",
-    "dev:migrate-images": "dotenv -e .env.development -- ts-node -r tsconfig-paths/register scripts/migrate-images-to-cloudinary.ts"
+    "dev:seed": "dotenv -e .env.development -- ts-node prisma/seed.ts"
   },
   "repository": {
     "type": "git",

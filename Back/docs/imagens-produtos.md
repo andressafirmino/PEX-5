@@ -8,9 +8,9 @@ Na tabela `products`, o campo `imageUrl` guarda **apenas a URL pública** da ima
 https://res.cloudinary.com/<cloud_name>/image/upload/v123/pex5/products/snacks/hamburguer.png
 ```
 
-O PostgreSQL **não** guarda o arquivo JPG/PNG.
+O PostgreSQL **não** guarda o arquivo JPG/PNG. As imagens **não** ficam versionadas no repositório.
 
-## Abordagem atual (Cloudinary)
+## Fluxo atual (Cloudinary)
 
 1. O admin envia o arquivo no `POST /products` (`multipart/form-data`, campo `image`).
 2. O backend faz upload no Cloudinary (pasta `pex5/products/{tipo}`).
@@ -25,25 +25,16 @@ CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 ```
 
-### Migrar imagens locais já cadastradas
+### Seed
 
-Se o banco ainda tiver URLs `http://localhost:4000/images/...`:
-
-```bash
-cd Back
-npm run dev:migrate-images
-```
-
-### Popular o cardápio (seed)
-
-O seed sobe cada arquivo de `public/images` para o Cloudinary e grava as URLs:
+O seed cria **um produto por categoria** (`snacks`, `drinks`, `desserts`) **sem** `imageUrl`. As imagens entram depois pelo painel admin.
 
 ```bash
 cd Back
 npm run dev:seed
 ```
 
-## Cadastrar produto novo com imagem
+## Cadastrar produto com imagem
 
 Via painel admin (recomendado) ou:
 
@@ -58,8 +49,3 @@ price: 6.5
 type: snacks
 image: <arquivo>
 ```
-
-## O que evitar
-
-- **BYTEA / base64 no PostgreSQL** — deixa o banco pesado e lento.
-- Depender só de `localhost` para URLs em produção.

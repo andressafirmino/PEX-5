@@ -35,13 +35,11 @@ To run this project under development, you need to follow the steps below:
 
 ## Product Images (Cloudinary)
 
-The database only stores the **public image URL** in `imageUrl` (not the file bytes).
+The database only stores the **public image URL** in `imageUrl`. Image files are **not** kept in this repository.
 
-1. Create a free account at [Cloudinary](https://cloudinary.com) and copy Cloud Name, API Key and API Secret into `.env` / `.env.development`.
+1. Create a free account at [Cloudinary](https://cloudinary.com) and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env` / `.env.development`.
 2. `POST /products` accepts `multipart/form-data` with field `image`; the backend uploads to Cloudinary and saves `secure_url`.
-3. Seed / migrate:
-   - `npm run dev:seed` — uploads `public/images/**` and inserts products with Cloudinary URLs
-   - `npm run dev:migrate-images` — updates existing rows that still point to `localhost`
+3. `npm run dev:seed` creates one product per category **without** images (add them later in the admin panel).
 
 See [docs/imagens-produtos.md](./docs/imagens-produtos.md).
 
