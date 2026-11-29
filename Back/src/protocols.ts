@@ -19,6 +19,7 @@ export type Products = {
   description: string;
   type: ProductCategory;
   imageUrl?: string;
+  isVisible?: boolean;
 };
 
 export type MenuItemType = {
@@ -34,7 +35,20 @@ export type MenuType = {
   desserts: MenuItemType[];
 };
 
+export type AdminMenuItemType = MenuItemType & {
+  id: number;
+  isVisible: boolean;
+};
+
+export type AdminMenuType = {
+  snacks: AdminMenuItemType[];
+  drinks: AdminMenuItemType[];
+  desserts: AdminMenuItemType[];
+};
+
+export type ProductVisibilityUpdate = Pick<AdminMenuItemType, 'id' | 'isVisible'>;
+
 export type Admin = {
   user: string;
   password: string;
-}
+};

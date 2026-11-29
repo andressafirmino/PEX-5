@@ -1,4 +1,4 @@
-import { ProductCategory, Products } from '@/protocols';
+import { ProductCategory, Products, ProductVisibilityUpdate } from '@/protocols';
 import { cloudinaryService, productsService } from '@/services';
 import { invalidDataError } from '@/errors';
 import { Request, Response } from 'express';
@@ -6,6 +6,11 @@ import httpStatus from 'http-status';
 
 async function getProducts(_req: Request, res: Response) {
   const products = await productsService.getProducts();
+  return res.status(httpStatus.OK).send(products);
+}
+
+async function getAdminProducts(_req: Request, res: Response) {
+  const products = await productsService.getAdminProducts();
   return res.status(httpStatus.OK).send(products);
 }
 
@@ -23,13 +28,22 @@ async function postProducts(req: Request, res: Response) {
     price: Number(req.body.price),
     type,
     imageUrl,
+    isVisible: false,
   };
 
   const product = await productsService.postProduct(newProduct);
   return res.status(httpStatus.CREATED).send(product);
 }
 
+async function patchVisibility(req: Request, res: Response) {
+  const updates = req.body.products as ProductVisibilityUpdate[];
+  const menu = await productsService.updateVisibility(updates);
+  return res.status(httpStatus.OK).send(menu);
+}
+
 export const productsController = {
   getProducts,
+  getAdminProducts,
   postProducts,
+  patchVisibility,
 };
