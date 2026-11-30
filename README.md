@@ -1,80 +1,118 @@
-# PEX 5 — Restaurant Order Management System
+# PEX 5 — Sistema de pedidos para lanchonete
 
-Base do projeto a partir da [PEX 4](https://github.com/andressafirmino/PEX-4). Este repositório inicia a PEX 5 com o mesmo ecossistema full-stack (cliente, painel administrativo e API REST).
+Evolução da [PEX 4](https://github.com/andressafirmino/PEX-4). Solução full-stack com cardápio para o cliente, painel administrativo e API REST.
 
----
-
-## Project Architecture
-
-The repository is divided into two main applications:
-
-* **[`/Back`](./Back):** The backend infrastructure. A REST API built with Node.js, Express, TypeScript, and Prisma ORM, with a PostgreSQL database.
-
-* **[`/Front`](./Front):** The frontend application. A responsive SPA built with React, TypeScript, and Styled-components, providing an intuitive flow for both customers and administrators.
+Repositório: [andressafirmino/PEX-5](https://github.com/andressafirmino/PEX-5)
 
 ---
 
-## Main Features
+## Arquitetura
 
-### Customer Experience (Frontend)
-* **Dynamic Menu Selection:** Browse and select multiple items from the catalog.
-* **Real-Time Total Calculation:** Instant updates of the order value using React state management.
-* **Interactive Checkout Summary:** Modal window to review items before finalizing the purchase.
-* **WhatsApp Integration:** Automatic redirection to the store's chat with a pre-formatted order message.
+| Pasta | Descrição |
+| :--- | :--- |
+| [`/Back`](./Back) | API REST (Node.js, Express, TypeScript, Prisma, PostgreSQL) |
+| [`/Front`](./Front) | SPA (React, TypeScript, styled-components) |
 
-### Administrative Management (Full-Stack)
-* **Secure Authentication:** Dedicated login screen that restricts access to verified administrators.
-* **Product Ingestion and Management:** Graphical interface for administrators to easily add new snacks, drinks, or desserts to the database.
-* **Database Population:** Automated script to generate a ready-to-use menu with 12 dummy products and an administrator account.
-* **Cloudinary Image Hosting:** Product images are uploaded to Cloudinary; the database stores only the public URL.
+Documentação detalhada:
+
+- [Backend](./Back/README.md)
+- [Frontend](./Front/README.md)
+- [Imagens de produtos](./Back/docs/imagens-produtos.md)
 
 ---
 
-## Technologies
+## Funcionalidades
 
-| Frontend | Backend | Database and Tools |
+### Cliente
+- Visualizar o cardápio (apenas produtos **visíveis**)
+- Selecionar itens e ver o total atualizado
+- Revisar o pedido em um modal e enviar via WhatsApp
+
+### Administrador
+- Login protegido
+- **Cadastrar produto** (`/admin/cadastro`) com upload de imagem (Cloudinary)
+- **Gerenciar cardápio** (`/admin/cardapio`): escolher o que o cliente vê (salvar em lote)
+- No cardápio do cliente (`/`), o admin só visualiza (sem montar pedido)
+- Link **Área admin** no header quando estiver logado
+
+### Dados e mídia
+- Imagens hospedadas no **Cloudinary** (o banco guarda só a URL em `imageUrl`)
+- Campo `isVisible`: produto novo nasce **oculto**; a liberação é feita no painel admin
+- Seed cria **1 produto por categoria**, sem imagem e oculto
+
+---
+
+## Tecnologias
+
+| Frontend | Backend | Banco e ferramentas |
 | :--- | :--- | :--- |
-| ReactJS | Node.js (v21+) | PostgreSQL |
+| React | Node.js (v22+) | PostgreSQL |
 | TypeScript | Express | Prisma ORM |
-| styled-components | TypeScript | Git and NPM |
+| styled-components | TypeScript | Cloudinary, Git, NPM |
 
 ---
 
-## Quick Start Guide
+## Como rodar
 
-### 1. Clone
+### 1. Clonar
 
-```
+```bash
 git clone https://github.com/andressafirmino/PEX-5.git
 cd PEX-5
 ```
 
-### 2. Set up the Backend
+### 2. Backend
 
-```
+```bash
 cd Back
 npm install
-# Configure your .env file based on .env.example
+# Crie .env e .env.development a partir de .env.example
+# (PostgreSQL + JWT + Cloudinary)
 npm run dev:migration:run
 npm run dev:seed
 npm run dev
 ```
 
-The API will be live at http://localhost:4000
+API: [http://localhost:4000](http://localhost:4000)
 
-### 3. Set up the Frontend
+### 3. Frontend
 
-```
+```bash
 cd Front
 npm install
+# Opcional: ajuste VITE_API_URL em .env (padrão http://localhost:4000)
 npm run dev
 ```
 
-The web app will be live at your local network port (usually http://localhost:5173)
+App: em geral [http://localhost:5173](http://localhost:5173)
+
+### Credenciais do seed (admin)
+
+- Usuário: `admin`
+- Senha: `adminpassword`
 
 ---
 
-## Detailed Documentation
+## Rotas principais do front
 
-* [Backend Documentation & Setup Guide](./Back/README.md)
-* [Frontend Documentation & Setup Guide](./Front/README.md)
+| Rota | Quem | Função |
+| :--- | :--- | :--- |
+| `/` | Cliente (e admin em modo visualização) | Cardápio / pedido |
+| `/login` | Admin | Autenticação |
+| `/admin/cardapio` | Admin | Visibilidade dos produtos |
+| `/admin/cadastro` | Admin | Novo produto + imagem |
+
+---
+
+## Fluxo de branches
+
+- `main` — base estável
+- `dev` — integração das features
+- Features entram via PR para `dev` (ex.: Cloudinary, visibilidade)
+
+---
+
+## Próximos passos (fora do escopo atual)
+
+- Edição de produto já cadastrado (dados e/ou imagem)
+- Imagem opcional na criação, com regra de visibilidade ligada à presença da imagem

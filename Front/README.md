@@ -1,36 +1,101 @@
-# Resume
-This project was created as a simple and practical way to modernize the service provided by a snack bar. The idea is that, by accessing a link, customers can view the full menu, choose the items they want and easily place their order — all from their cell phone or computer. With this, we aim to make the experience faster, more organized and more comfortable, both for those ordering and for those serving.
+# PEX 5 — Frontend
 
-[Project link](https://github.com/andressafirmino/PEX-2)
+SPA da lanchonete: cardápio do cliente (pedido via WhatsApp) e área administrativa (login, cadastro de produtos e controle de visibilidade).
 
-# How it works?
-This project was developed to simplify the selection of items from a menu.
+Repositório: [andressafirmino/PEX-5](https://github.com/andressafirmino/PEX-5)
 
-#### Features.
- 
-- **Customer Flow:**
-- Select one or more items from the menu.
-- The total amount is updated according to the selected items.
-- The checkout button is only enabled when one or more items are selected.
-- When clicking the checkout button, a summary of the order appears on the screen.
-- When clicking the confirm button, the user is redirected to the conversation with the store with the order already ready.
+---
 
-**Admin Flow:**
-- Secure Admin login screen for management access.
-- Dedicated interface to easily add new products to the catalog.
+## Stack
 
-# Technologies used
-For this project, the following were used:
+- React + TypeScript
+- Vite
+- styled-components
+- React Router
+- Axios
 
-- Node (version 21.3.0);
-- ReactJS;
-- TypeScript;
-- Styled-components.
+Node recomendado: alinhado ao backend (**v22+**).
 
-# How to run in development?
-To run this project under development, you need to follow the steps below:
+---
 
-1. Have the [Git](https://git-scm.com/), [Node.js](https://nodejs.org/en/) and [NPM](https://www.npmjs.com/) tools installed on your machine to be able to work on the project; 
-2. Clone this repository from GitHub to your machine: [https://github.com/andressafirmino/PEX-2](https://github.com/andressafirmino/PEX-2);
-3. Enter the project folder on your machine, open the terminal and download the necessary dependencies with the command: `npm install`;
-4. To run the project in development, run the command `npm run dev`
+## Funcionalidades
+
+### Cliente (`/`)
+- Lista produtos **visíveis** vindos da API
+- Seleção de itens, total e modal de checkout
+- Confirmação redireciona para WhatsApp com a mensagem do pedido
+
+### Admin
+- `/login` — autenticação
+- `/admin/cardapio` — marcar o que aparece no cardápio do cliente (salvar em lote)
+- `/admin/cadastro` — criar produto com upload de imagem
+- Header: link **Área admin** somente se `role === admin`
+- Em `/`, admin **não** monta pedido (só visualiza o cardápio do cliente)
+
+---
+
+## Variáveis de ambiente
+
+Arquivo `.env` (veja `.env.example`):
+
+| Variável | Uso |
+| :--- | :--- |
+| `VITE_API_URL` | Base da API (padrão `http://localhost:4000`) |
+
+---
+
+## Como rodar (desenvolvimento)
+
+1. Suba o backend antes (veja [Back/README.md](../Back/README.md)).
+2. Na pasta `Front`:
+
+```bash
+npm install
+npm run dev
+```
+
+Em geral a app fica em [http://localhost:5173](http://localhost:5173).
+
+### Login admin (seed do backend)
+
+- Usuário: `admin`
+- Senha: `adminpassword`
+
+---
+
+## Rotas
+
+| Rota | Acesso | Descrição |
+| :--- | :--- | :--- |
+| `/` | Público | Cardápio / pedido (admin: só leitura) |
+| `/login` | Público | Login admin |
+| `/admin` | Admin | Redireciona para `/admin/cardapio` |
+| `/admin/cardapio` | Admin | Visibilidade dos produtos |
+| `/admin/cadastro` | Admin | Cadastro de produto + imagem |
+
+Rotas `/admin/*` usam `ProtectedRoute` (precisa estar autenticado como admin).
+
+---
+
+## Scripts
+
+| Script | Descrição |
+| :--- | :--- |
+| `npm run dev` | Servidor de desenvolvimento Vite |
+| `npm run build` | Build de produção |
+| `npm run preview` | Preview do build |
+| `npm run lint` | ESLint |
+
+---
+
+## Integração com a API
+
+O front consome, entre outros:
+
+- `GET /products` — menu do cliente
+- `GET /products/admin` — menu admin (com `isVisible`)
+- `PATCH /products/visibility` — salvar visibilidade
+- `POST /products` — criar produto (`FormData` + arquivo `image`)
+- Rotas de autenticação em `/users` (login)
+
+Categorias e labels de UI ficam centralizados em `src/protocols.ts` (`PRODUCT_CATEGORY_LABELS` / `PRODUCT_CATEGORY_OPTIONS`).
