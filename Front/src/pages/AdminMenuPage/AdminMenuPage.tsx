@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header/Header';
 import { useAuth } from '../../context/auth';
@@ -27,14 +27,18 @@ import {
 } from './style';
 import { flattenMenu, getErrorMessage } from './utils';
 
+type SaveStatus = 'idle' | 'saving' | 'success' | 'error';
+
 export default function AdminMenuPage() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const savingLock = useRef(false);
   const [menu, setMenu] = useState<AdminMenuType>(createEmptyMenu<AdminMenuItemType>());
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const [feedback, setFeedback] = useState('');
+
+  const isSaving = saveStatus === 'saving';
 
   const handleAuthError = useCallback(
     (err: unknown) => {
@@ -50,13 +54,15 @@ export default function AdminMenuPage() {
 
   const loadMenu = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setFeedback('');
+    setSaveStatus('idle');
     try {
       const data = await productsService.getAdminProducts();
       setMenu(data);
     } catch (err) {
       if (handleAuthError(err)) return;
-      setError(getErrorMessage(err));
+      setSaveStatus('error');
+      setFeedback(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -69,7 +75,10 @@ export default function AdminMenuPage() {
   const hasProducts = useMemo(() => flattenMenu(menu).length > 0, [menu]);
 
   function toggleVisibility(category: ProductCategory, productId: number) {
-    setSuccess('');
+    if (saveStatus === 'success' || saveStatus === 'error') {
+      setSaveStatus('idle');
+      setFeedback('');
+    }
     setMenu((prev) => ({
       ...prev,
       [category]: prev[category].map((item) =>
@@ -79,9 +88,10 @@ export default function AdminMenuPage() {
   }
 
   async function handleSave() {
-    setError('');
-    setSuccess('');
-    setSaving(true);
+    if (savingLock.current || isSaving) return;
+    savingLock.current = true;
+    setSaveStatus('saving');
+    setFeedback('');
 
     const products: ProductVisibilityUpdate[] = flattenMenu(menu).map((item) => ({
       id: item.id,
@@ -91,12 +101,14 @@ export default function AdminMenuPage() {
     try {
       const updated = await productsService.updateVisibility(products);
       setMenu(updated);
-      setSuccess('Visibilidade do cardápio salva.');
+      setSaveStatus('success');
+      setFeedback('Visibilidade do cardápio salva.');
     } catch (err) {
       if (handleAuthError(err)) return;
-      setError(getErrorMessage(err));
+      setSaveStatus('error');
+      setFeedback(getErrorMessage(err));
     } finally {
-      setSaving(false);
+      savingLock.current = false;
     }
   }
 
@@ -132,16 +144,21 @@ export default function AdminMenuPage() {
               ))
             : null}
 
-          {error ? <Message $variant="error">{error}</Message> : null}
-          {success ? <Message $variant="success">{success}</Message> : null}
+          {saveStatus === 'error' && feedback ? (
+            <Message $variant="error">{feedback}</Message>
+          ) : null}
+          {saveStatus === 'success' && feedback ? (
+            <Message $variant="success">{feedback}</Message>
+          ) : null}
 
           <Actions>
             <SaveButton
+              key={saveStatus}
               type="button"
               onClick={() => void handleSave()}
-              disabled={loading || saving || !hasProducts}
+              disabled={loading || isSaving || !hasProducts}
             >
-              {saving ? 'Salvando...' : 'Salvar'}
+              {isSaving ? 'Salvando...' : 'Salvar'}
             </SaveButton>
             <SecondaryButton type="button" onClick={handleLogout}>
               Sair
