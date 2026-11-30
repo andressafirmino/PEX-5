@@ -1,50 +1,50 @@
-# PEX 5 — Sistema de pedidos para lanchonete
+# PEX 5 — Restaurant Order Management System
 
-Evolução da [PEX 4](https://github.com/andressafirmino/PEX-4). Solução full-stack com cardápio para o cliente, painel administrativo e API REST.
+Evolution of [PEX 4](https://github.com/andressafirmino/PEX-4). Full-stack solution with a customer menu, an admin panel, and a REST API.
 
-Repositório: [andressafirmino/PEX-5](https://github.com/andressafirmino/PEX-5)
+Repository: [andressafirmino/PEX-5](https://github.com/andressafirmino/PEX-5)
 
 ---
 
-## Arquitetura
+## Architecture
 
-| Pasta | Descrição |
+| Folder | Description |
 | :--- | :--- |
-| [`/Back`](./Back) | API REST (Node.js, Express, TypeScript, Prisma, PostgreSQL) |
+| [`/Back`](./Back) | REST API (Node.js, Express, TypeScript, Prisma, PostgreSQL) |
 | [`/Front`](./Front) | SPA (React, TypeScript, styled-components) |
 
-Documentação detalhada:
+Detailed docs:
 
 - [Backend](./Back/README.md)
 - [Frontend](./Front/README.md)
-- [Imagens de produtos](./Back/docs/imagens-produtos.md)
+- [Product images](./Back/docs/imagens-produtos.md)
 
 ---
 
-## Funcionalidades
+## Main Features
 
-### Cliente
-- Visualizar o cardápio (apenas produtos **visíveis**)
-- Selecionar itens e ver o total atualizado
-- Revisar o pedido em um modal e enviar via WhatsApp
+### Customer Experience
+- Browse the menu (only **visible** products)
+- Select items with a live total
+- Review the order in a modal and send it via WhatsApp
 
-### Administrador
-- Login protegido
-- **Cadastrar produto** (`/admin/cadastro`) com upload de imagem (Cloudinary)
-- **Gerenciar cardápio** (`/admin/cardapio`): escolher o que o cliente vê (salvar em lote)
-- No cardápio do cliente (`/`), o admin só visualiza (sem montar pedido)
-- Link **Área admin** no header quando estiver logado
+### Administrative Management
+- Protected admin login
+- **Create product** (`/admin/cadastro`) with image upload (Cloudinary)
+- **Manage menu** (`/admin/cardapio`): choose what customers see (batch save)
+- On the customer menu (`/`), admins only preview (no order building)
+- **Admin area** link in the header when logged in as admin
 
-### Dados e mídia
-- Imagens hospedadas no **Cloudinary** (o banco guarda só a URL em `imageUrl`)
-- Campo `isVisible`: produto novo nasce **oculto**; a liberação é feita no painel admin
-- Seed cria **1 produto por categoria**, sem imagem e oculto
+### Data and media
+- Images hosted on **Cloudinary** (the database stores only the URL in `imageUrl`)
+- `isVisible` field: new products start **hidden**; admins enable them in the panel
+- Seed creates **1 product per category**, without an image and hidden
 
 ---
 
-## Tecnologias
+## Technologies
 
-| Frontend | Backend | Banco e ferramentas |
+| Frontend | Backend | Database and Tools |
 | :--- | :--- | :--- |
 | React | Node.js (v22+) | PostgreSQL |
 | TypeScript | Express | Prisma ORM |
@@ -52,9 +52,9 @@ Documentação detalhada:
 
 ---
 
-## Como rodar
+## Quick Start
 
-### 1. Clonar
+### 1. Clone
 
 ```bash
 git clone https://github.com/andressafirmino/PEX-5.git
@@ -66,7 +66,7 @@ cd PEX-5
 ```bash
 cd Back
 npm install
-# Crie .env e .env.development a partir de .env.example
+# Create .env and .env.development from .env.example
 # (PostgreSQL + JWT + Cloudinary)
 npm run dev:migration:run
 npm run dev:seed
@@ -80,39 +80,39 @@ API: [http://localhost:4000](http://localhost:4000)
 ```bash
 cd Front
 npm install
-# Opcional: ajuste VITE_API_URL em .env (padrão http://localhost:4000)
+# Optional: set VITE_API_URL in .env (default http://localhost:4000)
 npm run dev
 ```
 
-App: em geral [http://localhost:5173](http://localhost:5173)
+App: usually [http://localhost:5173](http://localhost:5173)
 
-### Credenciais do seed (admin)
+### Seed admin credentials
 
-- Usuário: `admin`
-- Senha: `adminpassword`
+- User: `admin`
+- Password: `adminpassword`
 
 ---
 
-## Rotas principais do front
+## Main frontend routes
 
-| Rota | Quem | Função |
+| Route | Who | Purpose |
 | :--- | :--- | :--- |
-| `/` | Cliente (e admin em modo visualização) | Cardápio / pedido |
-| `/login` | Admin | Autenticação |
-| `/admin/cardapio` | Admin | Visibilidade dos produtos |
-| `/admin/cadastro` | Admin | Novo produto + imagem |
+| `/` | Customer (and admin preview) | Menu / order |
+| `/login` | Admin | Authentication |
+| `/admin/cardapio` | Admin | Product visibility |
+| `/admin/cadastro` | Admin | New product + image |
 
 ---
 
-## Fluxo de branches
+## Branching
 
-- `main` — base estável
-- `dev` — integração das features
-- Features entram via PR para `dev` (ex.: Cloudinary, visibilidade)
+- `main` — stable base
+- `dev` — feature integration
+- Features land via PR into `dev` (e.g. Cloudinary, visibility)
 
 ---
 
-## Próximos passos (fora do escopo atual)
+## Future work (out of current scope)
 
-- Edição de produto já cadastrado (dados e/ou imagem)
-- Imagem opcional na criação, com regra de visibilidade ligada à presença da imagem
+- Edit an existing product (fields and/or image)
+- Optional image on create, with visibility rules tied to whether an image was provided
