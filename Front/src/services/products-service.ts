@@ -1,8 +1,19 @@
 import { api } from '../config';
-import type { CreateProductPayload, MenuType, ProductRecord } from '../protocols';
+import type {
+  AdminMenuType,
+  CreateProductPayload,
+  MenuType,
+  ProductRecord,
+  ProductVisibilityUpdate,
+} from '../protocols';
 
 async function getProducts(): Promise<MenuType> {
   const { data } = await api.get<MenuType>('/products');
+  return data;
+}
+
+async function getAdminProducts(): Promise<AdminMenuType> {
+  const { data } = await api.get<AdminMenuType>('/products/admin');
   return data;
 }
 
@@ -18,7 +29,14 @@ async function createProduct(payload: CreateProductPayload): Promise<ProductReco
   return data;
 }
 
+async function updateVisibility(products: ProductVisibilityUpdate[]): Promise<AdminMenuType> {
+  const { data } = await api.patch<AdminMenuType>('/products/visibility', { products });
+  return data;
+}
+
 export const productsService = {
   getProducts,
+  getAdminProducts,
   createProduct,
+  updateVisibility,
 };
